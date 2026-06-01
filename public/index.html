@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mini Blog</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Blog App</h1>
+
+<input id="title" placeholder="Title">
+<textarea id="content" placeholder="Content"></textarea>
+<button onclick="addPost()">Add Post</button>
+
+<h2>Posts</h2>
+<div id="posts"></div>
+
+<script>
+const API = "http://localhost:5000/api/posts";
+
+async function fetchPosts() {
+    const res = await fetch(API);
+    const data = await res.json();
+
+    const postsDiv = document.getElementById("posts");
+    postsDiv.innerHTML = "";
+
+    data.forEach(post => {
+        postsDiv.innerHTML += `
+            <div>
+                <h3>${post.title}</h3>
+                <p>${post.content}</p>
+                <button onclick="deletePost('${post._id}')">Delete</button>
+            </div>
+        `;
+    });
+}
+
+async function addPost() {
+    const title = document.getElementById("title").value;
+    const content = document.getElementById("content").value;
+
+    await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, content })
+    });
+
+    fetchPosts();
+}
+
+async function deletePost(id) {
+    await fetch(`${API}/${id}`, { method: "DELETE" });
+    fetchPosts();
+}
+
+fetchPosts();
+</script>
+
+</body>
+</html>
